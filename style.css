@@ -44,6 +44,20 @@
 .stsp .stsp-logrow:hover { background: rgba(255,255,255,.05); }
 .stsp .stsp-empty { opacity: .7; font-size: 12px; }
 
+.stsp .stsp-injection { border: 1px solid var(--SmartThemeBorderColor, rgba(255,255,255,.15)); border-radius: 8px; margin: 0 0 8px; }
+.stsp .stsp-injection summary { cursor: pointer; padding: 8px 10px; line-height: 1.5; }
+.stsp .stsp-injection summary .stsp-badge { display: inline-block; margin-inline-start: 4px; white-space: normal; }
+.stsp .stsp-injection-body { display: grid; gap: 8px; padding: 0 10px 10px; overflow-wrap: anywhere; }
+.stsp .stsp-injection-body [hidden] { display: none !important; }
+.stsp .stsp-injection-body p { margin: 0; }
+.stsp .stsp-injection-request { border-top: 1px solid var(--SmartThemeBorderColor, rgba(255,255,255,.15)); padding-top: 8px; }
+.stsp .stsp-injection-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-bottom: 4px; }
+.stsp .stsp-injection-pairs { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 8px; margin: 4px 0 0; }
+.stsp .stsp-injection-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10em), 1fr)); gap: 4px 8px; margin: 8px 0; }
+.stsp .stsp-injection-slots div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 6px; }
+.stsp .stsp-injection-body dt { opacity: .78; }
+.stsp .stsp-injection-body dd { margin: 0; }
+
 /* Modal lives on document.body so drawer overflow/stacking cannot clip it. */
 .stsp-modal { position: fixed; inset: 0; z-index: 99999; display: flex; align-items: center; justify-content: center; }
 .stsp-modal.is-hidden { display: none !important; }

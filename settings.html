@@ -15,6 +15,44 @@
 
       <div id="stsp-banner" class="stsp-banner is-hidden"></div>
 
+      <details class="stsp-injection" id="stsp-injection">
+        <summary><b>注入状态</b> <span class="stsp-badge" data-injection="current">注入已关闭</span></summary>
+        <div class="stsp-injection-body">
+          <div>
+            <b>当前文风配置</b>
+            <dl class="stsp-injection-pairs">
+              <dt>当前文风包</dt><dd data-injection="pack">—</dd>
+              <dt>注入总开关</dt><dd data-injection="switch">关闭</dd>
+            </dl>
+            <p class="stsp-muted" data-injection="configuration-note" hidden></p>
+          </div>
+          <div class="stsp-injection-request">
+            <div class="stsp-injection-head">
+              <b>最近一次适用请求</b>
+              <time class="stsp-muted" data-injection="time" hidden></time>
+            </div>
+            <div class="stsp-injection-head">
+              <strong data-injection="result" role="status">尚未生成</strong>
+              <span class="stsp-muted" data-injection="previous-config" hidden></span>
+            </div>
+            <p class="stsp-muted" data-injection="reason" hidden></p>
+            <div data-injection="measurements" hidden>
+              <dl class="stsp-injection-slots">
+                <div><dt>全局文风</dt><dd data-injection="core">—</dd></div>
+                <div><dt>专项技法</dt><dd data-injection="tech">—</dd></div>
+                <div><dt>原文参考</dt><dd data-injection="samples">—</dd></div>
+                <div><dt>总控提示词</dt><dd data-injection="control">—</dd></div>
+              </dl>
+              <dl class="stsp-injection-pairs">
+                <dt>实际技法 / 原文</dt><dd data-injection="counts">—</dd>
+                <dt>文风文本大小</dt><dd data-injection="size">—</dd>
+              </dl>
+            </div>
+          </div>
+          <p class="stsp-muted">核对浏览器发往酒馆后端前的请求体。</p>
+        </div>
+      </details>
+
       <div class="stsp-tabs" role="tablist">
         <button type="button" class="stsp-tab is-active" data-tab="packs">文风包</button>
         <button type="button" class="stsp-tab" data-tab="import">导入</button>

@@ -15,9 +15,12 @@ function renderTechnique(technique) {
     ].filter(Boolean).join('\n');
 }
 
-function renderSlot(slot, label, body) {
-    if (!slot.enabled || !body) return '';
-    return [`【${label}】`, slot.guide, body].filter(Boolean).join('\n');
+function renderSlot(slot, label, items, guide = slot.guide) {
+    if (!slot.enabled || !items.length) {
+        return { text: '', items: [], skipped: slot.enabled ? 'empty' : 'off' };
+    }
+    const heading = `【${label}】`;
+    return { heading, text: [heading, guide, items.join('\n\n')].filter(Boolean).join('\n'), items };
 }
 
 export function renderStaticStyle(pack, slots) {
@@ -25,9 +28,9 @@ export function renderStaticStyle(pack, slots) {
     const samples = slots.samples.enabled ? slots.samples.ids.map((id) => pack.derived.idMap.samples.get(id)).filter(Boolean) : [];
 
     return {
-        core: renderSlot(slots.core, '全局文风', `【文风说明开始】\n${pack.core.text}\n【文风说明结束】`),
-        tech: renderSlot(slots.tech, '专项技法', techniques.map(renderTechnique).join('\n\n')),
-        samples: renderSlot(slots.samples, '原文参考', samples.map((sample) => `【原文摘录开始】\n${sample.text}\n【原文摘录结束】`).join('\n\n')),
-        control: slots.control.enabled && slots.control.guide ? `【总控提示】\n${slots.control.guide}` : '',
+        core: renderSlot(slots.core, '全局文风', [`【文风说明开始】\n${pack.core.text}\n【文风说明结束】`]),
+        tech: renderSlot(slots.tech, '专项技法', techniques.map(renderTechnique)),
+        samples: renderSlot(slots.samples, '原文参考', samples.map((sample) => `【原文摘录开始】\n${sample.text}\n【原文摘录结束】`)),
+        control: renderSlot(slots.control, '总控提示', [slots.control.guide].filter(Boolean), ''),
     };
 }

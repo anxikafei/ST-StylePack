@@ -2,6 +2,7 @@ import { renderStaticStyle, STATIC_STYLE_GUIDES } from '../../core/static-style.
 import { loadActive } from '../import-service.js';
 import { getActive, status as storeStatus } from '../store/config-store.js';
 import { getStContext, MIN_CLIENT_VERSION, probe } from './compat.js';
+import { injectionSettingsChanged, noteStyleAssembly, noteStylePreparation } from './injection-status.js';
 
 // SillyTavern 1.19.1 public/script.js:484-498 and public/scripts/openai.js:810-875.
 const IN_CHAT = 1;
@@ -59,8 +60,11 @@ async function afterCombine({ dryRun }) {
     const ctx = getStContext();
     const { stale, uncertain } = storeStatus();
     if (!current || dryRun || stale || uncertain || !getActive() || !acceptsInjection(ctx)
-        || ctx.chatId !== current.chatId || !ctx.chat.at(-1)?.is_user || current.signal?.aborted
-        || !Object.values(slots).some((slot) => slot.enabled)) return;
+        || ctx.chatId !== current.chatId || !ctx.chat.at(-1)?.is_user || current.signal?.aborted) return;
+    if (!Object.values(slots).some((slot) => slot.enabled)) {
+        noteStylePreparation({ problem: 'off' });
+        return;
+    }
 
     try {
         const timeout = AbortSignal.timeout(5000);
@@ -69,8 +73,12 @@ async function afterCombine({ dryRun }) {
             loadActive({ signal }),
             new Promise((resolve) => signal.addEventListener('abort', () => resolve(null), { once: true })),
         ]);
-        if (turn !== current || signal.aborted) return;
+        if (turn !== current || signal.aborted) {
+            if (turn === current && timeout.aborted && !current.signal?.aborted) noteStylePreparation({ problem: 'timeout' });
+            return;
+        }
         if (!result?.pack) {
+            noteStylePreparation({ problem: result?.reason ?? 'missing' });
             console.warn('[STSP A1] 当前选择的文风包无法读取或校验，本次照常生成。');
             return;
         }
@@ -80,22 +88,28 @@ async function afterCombine({ dryRun }) {
         const scoped = Object.fromEntries(Object.entries(slots).map(([id, slot]) => [id, {
             ...slot, ids: sameSelection(slot.selection, result.active) ? slot.ids : [],
         }]));
-        const parts = Object.entries(renderStaticStyle(result.pack, scoped)).filter(([, body]) => body);
-        if (!parts.length) return;
+        const plan = renderStaticStyle(result.pack, scoped);
+        const parts = Object.entries(plan).filter(([, slot]) => slot.text);
+        if (!parts.length) {
+            noteStylePreparation({ plan, text: '' });
+            return;
+        }
 
         const id = String(++sequence);
         const begin = `${markerPrefix}:${id}:begin]`;
         const end = `${markerPrefix}:${id}:end]`;
-        staged = { id, selection: result.active, text: parts.map(([, body]) => body).join('\n') };
-        for (const [index, [slot, body]] of parts.entries()) {
+        staged = { id, selection: result.active, text: parts.map(([, slot]) => slot.text).join('\n') };
+        for (const [index, [slot, { text }]] of parts.entries()) {
             // Protect literals during ST's two macro passes. The model receives the original text below.
-            const literal = body.replaceAll('{', '｛').replaceAll('}', '｝').replaceAll('<', '＜');
+            const literal = text.replaceAll('{', '｛').replaceAll('}', '｝').replaceAll('<', '＜');
             const start = index === 0 ? `${begin}\n` : '';
             const finish = index === parts.length - 1 ? `\n${end}` : '';
             setPrompt(live, KEYS[slot], start + literal + finish);
         }
+        noteStylePreparation({ plan, text: staged.text });
     } catch {
         clearTurn();
+        noteStylePreparation({ problem: 'preparation' });
         console.warn('[STSP A1] 文风注入准备失败，本次照常生成。');
     }
 }
@@ -124,7 +138,11 @@ function promptReady({ chat, dryRun }) {
         && !current.signal?.aborted && sameSelection(candidate.selection, getActive())) {
         // The host already accounted for the block and kept the latest user message ahead of it in budget order.
         // Put the literal block after the ordered preset, including Post-History Instructions.
-        chat.push({ role: 'system', content: candidate.text });
+        const message = { role: 'system', content: candidate.text };
+        chat.push(message);
+        noteStyleAssembly(message);
+    } else if (candidate && current && !dryRun && !matched) {
+        noteStyleAssembly(null);
     }
 }
 
@@ -163,12 +181,14 @@ export async function enable() {
         };
     }
     enabled = true;
+    injectionSettingsChanged(enabled);
 }
 
 export function disable() {
     pendingEnable = null;
     enabled = false;
     if (detach) clearTurn();
+    injectionSettingsChanged(enabled);
     // Keep the page listener able to remove a block already copied by the host during prompt assembly.
 }
 
@@ -192,6 +212,7 @@ export function setSlot(id, { enabled: active, guide, ids } = {}) {
     if (guide !== undefined) slot.guide = guide === null ? STATIC_STYLE_GUIDES[id] : guide.trim();
     if (ids !== undefined) Object.assign(slot, { ids: [...new Set(ids)], selection });
     if (detach) clearTurn();
+    injectionSettingsChanged(enabled);
 }
 
 export function settings() {

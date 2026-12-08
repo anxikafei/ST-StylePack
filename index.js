@@ -1,12 +1,13 @@
-// ST-StylePack entry (V0.1.1 A1: asset loader and isolated static injection).
+// ST-StylePack entry for the isolated A1.1 experiment.
 import { getStContext, probe } from './src/adapter/st/compat.js';
 import * as service from './src/adapter/import-service.js';
 import * as logStore from './src/adapter/store/log-store.js';
 import { enable, disable, onPageHide, setSlot, settings } from './src/adapter/st/static-injection.js';
 import { mount } from './src/ui/settings.js';
+import { mountInjectionStatus } from './src/ui/injection-status.js';
 import { downloadText } from './src/adapter/st/context.js';
 
-export const VERSION = '0.1.1-a1';
+export const VERSION = '0.1.1-a1.1';
 
 let mounted = false;
 
@@ -47,6 +48,7 @@ async function initialize() {
     await service.initService();
     await mount(root);
     mounted = true;
+    try { mountInjectionStatus(root); } catch { /* Asset management and A1 can run without the panel. */ }
     console.info(`[STSP] ST-StylePack ${VERSION} 已加载`);
 }
 
