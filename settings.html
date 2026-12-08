@@ -1,0 +1,59 @@
+<div class="stsp" id="stsp-root">
+  <div class="inline-drawer">
+    <div class="inline-drawer-toggle inline-drawer-header">
+      <b>ST-StylePack 文风包</b>
+      <div class="inline-drawer-icon fa-solid fa-circle-chevron-down down"></div>
+    </div>
+    <div class="inline-drawer-content">
+      <div class="stsp-toolbar">
+        <span id="stsp-env" class="stsp-muted">正在读取环境…</span>
+        <span class="stsp-spacer"></span>
+        <span id="stsp-save-status" class="stsp-badge">就绪</span>
+        <button id="stsp-recover" class="menu_button is-hidden" title="从上一份备份恢复">恢复备份</button>
+        <button id="stsp-refresh" class="menu_button menu_button_icon"><i class="fa-solid fa-rotate"></i><span>刷新</span></button>
+      </div>
+
+      <div id="stsp-banner" class="stsp-banner is-hidden"></div>
+
+      <div class="stsp-tabs" role="tablist">
+        <button type="button" class="stsp-tab is-active" data-tab="packs">文风包</button>
+        <button type="button" class="stsp-tab" data-tab="import">导入</button>
+        <button type="button" class="stsp-tab" data-tab="settings">设置</button>
+      </div>
+
+      <section class="stsp-panel" data-panel="packs">
+        <div id="stsp-active" class="stsp-active is-hidden"></div>
+        <div id="stsp-orphans" class="stsp-orphans is-hidden"></div>
+        <div id="stsp-pack-list" class="stsp-pack-list"></div>
+        <div id="stsp-pack-empty" class="stsp-empty">尚未导入文风包。切到「导入」开始。</div>
+      </section>
+
+      <section class="stsp-panel is-hidden" data-panel="import">
+        <p class="stsp-muted">可导入五份散文件、整个文件夹或完整的单文件 <code>.stylepack.json</code>。</p>
+        <div class="stsp-row stsp-wrap">
+          <label class="menu_button stsp-file">选择五份文件
+            <input id="stsp-input-files" type="file" multiple accept=".json,.jsonl,.md" hidden>
+          </label>
+          <label class="menu_button stsp-file">选择文件夹
+            <input id="stsp-input-folder" type="file" webkitdirectory directory hidden>
+          </label>
+          <label class="menu_button stsp-file">导入单文件包
+            <input id="stsp-input-bundle" type="file" accept=".json" hidden>
+          </label>
+        </div>
+        <p class="stsp-muted">分享、副本、归档和运行日志暂时停用。</p>
+        <div id="stsp-import-report" class="stsp-report is-hidden"></div>
+      </section>
+
+      <section class="stsp-panel is-hidden" data-panel="settings">
+        <div id="stsp-settings-form" class="stsp-form"></div>
+        <div class="stsp-row stsp-wrap">
+          <button id="stsp-reset-config" class="menu_button">恢复默认设置</button>
+          <span id="stsp-settings-meta" class="stsp-muted"></span>
+        </div>
+        <p class="stsp-muted">本页只列出当前版本实际生效的参数；保存后显示的是校验/钳制后的实际值。未实现的注入/检索参数不会出现。</p>
+      </section>
+    </div>
+  </div>
+</div>
+

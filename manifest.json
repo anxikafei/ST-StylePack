@@ -1,0 +1,15 @@
+{
+    "display_name": "ST-StylePack 文风包",
+    "loading_order": 30,
+    "js": "index.js",
+    "css": "style.css",
+    "author": "ST-StylePack",
+    "version": "0.1.1-a1",
+    "homePage": "https://github.com/anxikafei/ST-StylePack",
+    "auto_update": false,
+    "minimum_client_version": "1.19.1",
+    "hooks": {
+        "activate": "onActivate",
+        "disable": "onDisable"
+    }
+}
